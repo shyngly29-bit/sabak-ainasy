@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сабақ айнасы — TEDx баяндамаға дайындық</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.chart{width:100%;overflow-x:auto}.chart svg{min-width:720px;width:100%;height:auto;display:block}
+.pt{cursor:pointer}.pt:hover circle,.pt.on circle{r:9}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.moments{display:grid;gap:8px;margin-top:16px}
+.m{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px;border-radius:14px;background:#fff;border:1px solid var(--line);transition:.2s}
+.m.on{border-color:var(--acc);box-shadow:0 0 0 3px #d4eeea}
+.m.peak{border-left:5px solid var(--acc2)}
+.m b.t{font-variant-numeric:tabular-nums;color:var(--acc)}
+.m .say{font-weight:600}
+.m .how{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin-top:4px}
+.viewer{position:relative;border-radius:16px;overflow:hidden;background:#0f1c2b;aspect-ratio:16/9}
+.viewer img{width:100%;height:100%;object-fit:contain;display:block}
+.viewer button{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:20px;cursor:pointer}
+.viewer .pv{left:10px}.viewer .nx{right:10px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.thumbs img{height:62px;border-radius:8px;cursor:pointer;opacity:.55;border:2px solid transparent}.thumbs img.on{opacity:1;border-color:var(--acc)}
+.tabs{display:inline-flex;border:1px solid var(--acc);border-radius:12px;overflow:hidden;margin-bottom:14px}.tabs button{border:0;background:#fff;color:var(--acc);padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}.tabs button.on{background:var(--acc);color:#fff}
+.ann p{margin:0 0 10px}.ann .h{font-weight:700;text-align:center}
+.talk{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;transition:.2s}
+.talk:hover{border-color:var(--acc);transform:translateY(-2px)}
+.talk .why{font-size:14px;color:var(--mut)}
+.nv{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,#12233a,#0f7c74);border-radius:20px;padding:22px}
+.nv .big{font-size:42px}.nv p{margin:4px 0 0;opacity:.85}
+.file{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit}
+.file span{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <a href="#map">📈 Баяндама картасы</a><a href="#slides">🖼 Слайдтар</a><a href="nonverbal/">🙌 Ым-ишара мен мимика</a><a href="#ann">📄 Аннотация</a><a href="#talks">🎤 Ұқсас баяндамалар</a><a href="#files">⬇ Файлдар</a>
+</div></nav>
+
+<div class="wrap">
+<header class="hero">
+ <div class="kicker">«Педагогикалық идеялар фестивалі» · Білім беру жүйесіндегі менеджмент</div>
+ <h1>Сабақ айнасы</h1>
+ <p class="lead">Бақылаудан коучингке. TEDx баяндамасына дайындықтың бәрі бір жерде: эмоция графигі, слайдтар, ым-ишара, аннотация және ұқсас баяндамалар.</p>
+ <div class="row"><a class="btn" href="#map">Графиктен бастау</a><a class="btn sec" href="https://shyngly29-bit.github.io/urok-analiz/" target="_blank">Қосымшаны ашу ↗</a></div>
+</header>
+
+<section id="map">
+ <div class="card">
+  <h2>📈 Баяндама картасы: дауыс, эмоция, кульминация</h2>
+  <p class="sub">Сызық — залға әсер ету күші (0–10). Алтын жұлдыз — кульминация. Нүктені басыңыз: сол сәтте не айту, қандай дауыспен, қандай қимылмен екені төменде белгіленеді.</p>
+  <div class="chart" id="chart"></div>
+  <div class="legend"><span><i style="background:#0f7c74"></i>маңызды сәт</span><span><i style="background:#d9932b"></i>кульминация</span><span>⏸ кідіріс · ✋ қимыл · 👣 қадам · 📱 QR</span></div>
+  <div class="moments" id="moments"></div>
+ </div>
+</section>
+
+<section id="slides">
+ <div class="card">
+  <h2>🖼 Слайдтар</h2>
+  <p class="sub">Сахнаға арналған 7 слайд. Көрсету кезінде PowerPoint-та «Режим докладчика» қосыңыз.</p>
+  <div class="viewer"><img id="sl" src="slides/s1.jpg" alt="Слайд"><button class="pv" aria-label="Алдыңғы">‹</button><button class="nx" aria-label="Келесі">›</button></div>
+  <div class="thumbs" id="thumbs"></div>
+  <div class="row"><a class="btn" href="files/sabak-ainasy-slides.pptx" download>⬇ Слайдтар (.pptx)</a><a class="btn sec" href="files/sabak-ainasy-repetitsiya.pptx" download>⬇ Репетиция слайдтары</a></div>
+ </div>
+</section>
+
+<section>
+ <a class="nv" href="nonverbal/">
+  <div class="big">🙌</div>
+  <div><h3 style="margin:0">Вербалды емес қарым-қатынас: ым-ишара мен мимика</h3><p>Дене қалпы, қол қимылдары, бет-әлпет, көз байланысы, сахнада қозғалу — әр бөлімге бөлек нұсқау.</p></div>
+  <div class="big">→</div>
+ </a>
+</section>
+
+<section id="ann">
+ <div class="card ann">
+  <h2>📄 Аннотация</h2>
+  <div class="tabs"><button class="on" data-l="kk">Қазақша</button><button data-l="ru">Русский</button></div>
+  <div id="ann-kk">
+   <p class="h">«САБАҚ АЙНАСЫ»: бақылаудан коучингке — жасанды интеллект көмегімен сабақты ҚМЖ бойынша талдау арқылы мұғалімнің кәсіби өсуін басқару</p>
+   <p>Автор: [аты-жөні], директордың оқу ісі жөніндегі орынбасары, [санаты], [білім беру ұйымы], Ақтөбе қ. Бағыты: «Білім беру жүйесіндегі менеджмент».</p>
+   <p><b>Өзектілігі.</b> Мұғалім жылына мыңға жуық сабақ өткізеді, ал директордың оқу ісі жөніндегі орынбасары бір мұғалімнің сабағына жылына бір-екі рет қана кіре алады. Бақыланатын сабақ көбіне шынайы емес, мұғалім толқиды, ал сырттан айтылған сын сирек өзгеріске әкеледі. Қысқа мерзімді жоспардың (ҚМЖ) сабақта қаншалықты орындалғанын, мұғалім мен оқушылардың сөйлеу уақытының арақатынасын, сұрақтардың деңгейін жүйелі түрде бағалайтын құрал жоқ.</p>
+   <p><b>Педагогикалық идеяның мәні.</b> «Сабақ айнасы» — мектептегі әдістемелік қолдауды бақылаудан коучингке ауыстыратын тегін веб-қосымша. Мұғалім ҚМЖ-сын жүктейді, қосымша жоспардың №130 бұйрық талаптарына сәйкестігін тексереді (оқу мақсаттары, бағалау критерийлері, дескрипторлар, саралау, рефлексия). Мұғалім кәдімгі сабағының тек аудиосын өзі жазады. Жасанды интеллект мұғалім мен оқушылардың сөзін ажыратып, есеп береді: ҚМЖ кезеңдерінің орындалуы, оқу мақсаттарына жету, сұрақтардың саны мен деңгейі (Блум таксономиясы), оқушылардың жауаптары мен қате түсініктері, мұғалімнің күшті жақтары мен даму аймақтары және келесі сабаққа нақты әдістемелік ұсыныстар. Есеп негізінде завуч пен мұғалім бірге коучингтік әңгіме жүргізіп, келесі даму қадамын анықтайды.</p>
+   <p><b>Жаңалығы.</b> Идея басшының рөлін өзгертеді: завуч тексеруші емес, коуч болады. Жазбаны мұғалімнің өзі жасайды, өз құрылғысында сақтайды және есепті көрсету-көрсетпеуді өзі шешеді — сенімге негізделген даму. Шешімді жасанды интеллект емес, адам қабылдайды. Қосымша қазақ және орыс тілдерінде жұмыс істейді, мұғалімнің даму динамикасын сақтайды.</p>
+   <p><b>Практикалық маңызы және таратылуы.</b> Қосымша орнатуды қажет етпейді, сілтеме арқылы ашылады, кез келген пән мен сыныпқа, ауыл мектептеріне де жарамды. Оны мектеп басшылары ішкі әдістемелік қолдау жүйесінде, әдістемелік бірлестіктерде сабақты бірлесіп талдау, жас мамандарды тәлімгерлікпен қолдау және аттестацияға дайындау үшін қолдана алады.</p>
+  </div>
+  <div id="ann-ru" hidden>
+   <p class="h">«САБАҚ АЙНАСЫ» («ЗЕРКАЛО УРОКА»): от контроля к коучингу — управление профессиональным ростом учителя через анализ урока по КСП с помощью искусственного интеллекта</p>
+   <p>Автор: [ФИО], заместитель директора по учебной работе, [категория], [организация образования], г. Актобе. Направление: «Білім беру жүйесіндегі менеджмент».</p>
+   <p><b>Актуальность.</b> Учитель проводит около тысячи уроков в год, а заместитель директора по учебной работе может посетить урок одного учителя лишь один-два раза в год. Посещаемый урок часто не отражает реальную практику: учитель волнуется, а критика со стороны редко приводит к изменениям. Нет инструмента, который системно показывает, насколько реализован краткосрочный план (КСП), каково соотношение речи учителя и учеников, какого уровня задаются вопросы.</p>
+   <p><b>Суть педагогической идеи.</b> «Сабақ айнасы» — бесплатное веб-приложение, которое переводит методическое сопровождение в школе от контроля к коучингу. Учитель загружает КСП, приложение проверяет его на соответствие требованиям приказа №130 (цели обучения, критерии оценивания, дескрипторы, дифференциация, рефлексия). Учитель сам записывает только аудио обычного урока. Искусственный интеллект различает речь учителя и учеников и формирует отчёт: выполнение этапов КСП, достижение целей обучения, количество и уровень вопросов (таксономия Блума), ответы и ошибочные представления учеников, сильные стороны учителя, зоны роста и конкретные методические рекомендации на следующий урок. На основе отчёта завуч и учитель проводят коучинговую беседу и вместе определяют следующий шаг развития.</p>
+   <p><b>Новизна.</b> Идея меняет роль руководителя: завуч становится не проверяющим, а коучем. Учитель сам делает запись, хранит её на своём устройстве и сам решает, показывать ли отчёт, — развитие строится на доверии. Решение принимает человек, а не искусственный интеллект. Приложение работает на казахском и русском языках и сохраняет динамику профессионального роста.</p>
+   <p><b>Практическая значимость и тиражируемость.</b> Приложение не требует установки, открывается по ссылке, подходит для любого предмета и класса, в том числе для сельских школ. Руководители школ могут использовать его во внутришкольной системе методической поддержки, в методических объединениях для совместного анализа уроков, при наставничестве молодых специалистов и подготовке к аттестации.</p>
+  </div>
+  <div class="row"><a class="btn" href="files/sabak-ainasy-annotatsiya.docx" download>⬇ Word</a><a class="btn sec" href="files/sabak-ainasy-annotatsiya.pdf" target="_blank">PDF</a></div>
+ </div>
+</section>
+
+<section id="talks">
+ <div class="card">
+  <h2>🎤 Ұқсас идеядағы баяндамалар</h2>
+  <p class="sub">Ағылшын тілінде, TED сайтында қазақша/орысша субтитр таңдауға болады. Құрылымына, кідірістеріне, залмен байланысына назар аударыңыз.</p>
+  <div class="grid">
+   <a class="talk" href="https://www.ted.com/talks/bill_gates_teachers_need_real_feedback" target="_blank"><span class="pill">TED · 2013 · 10 мин</span><h3>Билл Гейтс: «Мұғалімдерге шынайы кері байланыс керек»</h3><span class="why">Ең жақын идея: мұғалім жылына бір рет «қанағаттанарлық» деген баға алады, ал өсу үшін тұрақты кері байланыс пен сабақты видеоға жазу керек.</span></a>
+   <a class="talk" href="https://www.ted.com/talks/atul_gawande_want_to_get_great_at_something_get_a_coach" target="_blank"><span class="pill">TED · 2017</span><h3>Атул Гаванде: «Шебер болғың келсе — коуч тап»</h3><span class="why">Коучинг идеясы: кәсіпқойға өзін сырттан көрсететін көз керек. Мұғалімдерді коучингпен қолдау мысалы бар — сіздің «завуч — коуч» ойыңызға тікелей сәйкес.</span></a>
+   <a class="talk" href="https://www.ted.com/talks/rita_pierson_every_kid_needs_a_champion" target="_blank"><span class="pill warm">TED · 2013 · 8 мин</span><h3>Рита Пирсон: «Әр балаға өзіне сенетін адам керек»</h3><span class="why">Эмоция мен әзіл, залмен байланыс және күшті финал үлгісі. Сахнада өзін еркін ұстауды осыдан үйреніңіз.</span></a>
+   <a class="talk" href="https://www.gse.harvard.edu/ideas/usable-knowledge/14/10/value-self-reflection" target="_blank"><span class="pill">Гарвард · мақала</span><h3>Өз сабағыңды видеодан көрудің құндылығы</h3><span class="why">Ғылыми дәлел: мұғалім өз сабағын көргенде оны дәлірек бағалайды. Қазылардың «зерттелуі» сұрағына сілтеме ретінде жарайды.</span></a>
+   <a class="talk" href="https://www.edutopia.org/article/the-power-of-watching-your-teaching-on-replay" target="_blank"><span class="pill">Edutopia · мақала</span><h3>Сабағыңды қайта көрудің күші</h3><span class="why">Мұғалімдер өз сабағын жазып, талдау тәжірибесі — сіздің идеяңыздың практикадағы үлгісі.</span></a>
+  </div>
+ </div>
+</section>
+
+<section id="files">
+ <div class="card">
+  <h2>⬇ Барлық файлдар</h2>
+  <div class="grid">
+   <a class="file" href="files/sabak-ainasy-scenariy.pdf" target="_blank"><div><b>Баяндама сценарийі</b><br><span>PDF · басып шығаруға</span></div>↗</a>
+   <a class="file" href="files/sabak-ainasy-slides.pptx" download><div><b>Слайдтар</b><br><span>PowerPoint · 7 слайд</span></div>⬇</a>
+   <a class="file" href="files/sabak-ainasy-repetitsiya.pptx" download><div><b>Репетиция слайдтары</b><br><span>PowerPoint · 17 слайд</span></div>⬇</a>
+   <a class="file" href="files/sabak-ainasy-annotatsiya.docx" download><div><b>Аннотация (қаз/рус)</b><br><span>Word</span></div>⬇</a>
+   <a class="file" href="nonverbal/"><div><b>Ым-ишара мен мимика</b><br><span>бөлек бет</span></div>→</a>
+   <a class="file" href="https://shyngly29-bit.github.io/urok-analiz/" target="_blank"><div><b>«Сабақ айнасы» қосымшасы</b><br><span>QR-код осыған апарады</span></div>↗</a>
+  </div>
+ </div>
+</section>
+<footer>«Сабақ айнасы» · Ақтөбе · 2026</footer>
+</div>
+
+<script>
+/* ---------- эмоция графигі ---------- */
+const P=[[0,50,'Ілмек'],[50,100,'Мәселе'],[100,160,'Идея'],[160,270,'Цифрлық шешім'],[270,320,'Тәжірибе'],[320,370,'Сенім'],[370,420,'Финал']];
+const M=[
+[0,3,'Үнсіз 3 секунд залға қарау','—','жеңіл жымию','ортада тік тұру','⏸'],
+[8,4,'«Көздеріңізді бір сәтке жұмыңызшы…»','баяу, жылы','жұмсақ','алақан ашық',''],
+[28,7,'«Кенет… есік ашылады. Кірген — завуч.»','бәсең, «кенет» алдында кідіріс','жымиюды тоқтату','қимылсыз','⏸'],
+[38,6,'«Кімнің жүрегі жиірек соқты? Қол көтеріңізші»','жылы','жымию','өзіңіз де қол көтеру','✋'],
+[47,8,'«…сол есікті ашатын адам — менмін.»','нық','сенімді','бір қадам алға','👣'],
+[62,5,'«Мұғалім жүздеген сабақ өткізеді…»','байсалды','ойлы','залдың үш бөлігіне қарау',''],
+[80,6,'«Сонда мен нені бағалап жүрмін?»','баяу, сұрақ','ойлы','қимылсыз, жюриге қарау','⏸'],
+[95,6.5,'Фландерс: «үштен екі»','нақты','байсалды','саусақпен «2/3»','✋'],
+[115,5,'«Біз мұғалімге кеңес береміз…»','сырласу','жұмсақ','саусақпен үшке санау','✋'],
+[135,7,'«„Түсіндім“ дейді. Бірақ…»','бәсең','өкінішті жымию','қимылсыз','⏸'],
+[150,9.5,'«Сын өзгертпейді… Мұғалімге айна керек.»','баяу, анық — 1-кульминация','байсалды, көз залда','қимылсыз, слайд ауыстыру','★'],
+[158,6,'«„Сабақ айнасы“ осы ойдан туды»','жылы','жымию','залға қарау',''],
+[180,5,'«Төрт қадаммен жұмыс істейді»','сенімді, ширақ','байсалды','экран шетіне өту, саусақпен 4','👣'],
+[215,5.5,'ЖИ талдауы — демо 15–20 с','нақты','қызығушылық','экранды көрсету',''],
+[245,6,'«ЖИ — тек көмекші»','нық','байсалды','алақан ашық','✋'],
+[265,7,'«Кінәліні емес — шешімді іздейміз»','жылы, нық','жымию','залға бұрылып, екі алақанды ашу','✋'],
+[275,6,'«Оқушыға ойлануға қанша уақыт береді?»','сабырлы','ойлы','ортаға оралу','👣'],
+[282,9,'3 секунд үнсіздік','— 2-кульминация','тыныш, көз залда','қимылсыз тұру','★'],
+[292,6,'«Міне, үш секунд…»','жылы','жұмсақ жымию','алақан ашық',''],
+[312,5.5,'«Бір ғана өзгеріс»','екпінмен','сенімді','бас изеу',''],
+[328,7,'«Бұл бақылау үшін бе?» — «Жоқ.»','нық, айқайсыз','байсалды','қазыларға қарау','⏸'],
+[350,8,'«Сенім болмаса — даму болмайды.»','баяу','жылы','ашық алақан','✋'],
+[365,6,'«Кез келген мектеп бейімдей алады»','байсалды','жымию','үш бөлікке қарау',''],
+[375,7,'«Осы кодты сканерлеңіз» — 5 с күту','жылы','жымию','экранды көрсету','📱'],
+[392,7.5,'«Есік… басқаша ашылсын»','жылы, баяу','армандай','ортада тоқтау',''],
+[405,8,'«Тексеру үшін емес — қолдау үшін»','нық','жылы','алақан залға','✋'],
+[413,10,'«Жақсы басшы — мұғалімге өзін көруге көмектесетін адам.»','баяу, әр сөз бөлек — 3-кульминация','шабыт, көз залда','қимылсыз','★'],
+[420,4,'«Рақмет!» — 3 секунд','жылы','жымию','тағзым, асықпай кету','']];
+const W=1000,H=330,L=44,R=16,T=20,B=60,x=t=>L+t/420*(W-L-R),y=v=>T+(10-v)/10*(H-T-B);
+const fm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Баяндаманың эмоция графигі">`;
+P.forEach(([a,b,n],i)=>{s+=`<rect x="${x(a)}" y="${T}" width="${x(b)-x(a)}" height="${H-T-B}" fill="${i%2?'#f4f7f9':'#fff'}"/><text x="${(x(a)+x(b))/2}" y="${H-B+36}" text-anchor="middle" font-size="12" fill="#5f6b7e" font-weight="600">${n}</text>`});
+for(let v=0;v<=10;v+=2)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e8ee"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8a94a3">${v}</text>`;
+for(let t=0;t<=420;t+=60)s+=`<text x="${x(t)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="#8a94a3">${fm(t)}</text>`;
+const pts=M.map(m=>[x(m[0]),y(m[1])]);let d=`M${pts[0]}`;
+for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],c=(x1-x0)/2;d+=` C${x0+c},${y0} ${x1-c},${y1} ${x1},${y1}`}
+s+=`<defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0f7c74" stop-opacity=".28"/><stop offset="1" stop-color="#0f7c74" stop-opacity="0"/></linearGradient></defs>`;
+s+=`<path d="${d} L${x(420)},${y(0)} L${x(0)},${y(0)} Z" fill="url(#g)"/><path d="${d}" fill="none" stroke="#0f7c74" stroke-width="3"/>`;
+M.forEach((m,i)=>{const pk=m[6]=='★';s+=`<g class="pt" data-i="${i}"><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${pk?8:5}" fill="${pk?'#d9932b':'#0f7c74'}" stroke="#fff" stroke-width="2"/>${pk?`<text x="${pts[i][0]}" y="${pts[i][1]-14}" text-anchor="middle" font-size="12" font-weight="700" fill="#a5650f">кульминация</text>`:(m[6]?`<text x="${pts[i][0]}" y="${pts[i][1]-11}" text-anchor="middle" font-size="13">${m[6]}</text>`:'')}<title>${fm(m[0])} — ${m[2]}</title></g>`});
+s+=`<text x="${L}" y="12" font-size="11" fill="#8a94a3">әсер күші</text></svg>`;
+document.getElementById('chart').innerHTML=s;
+document.getElementById('moments').innerHTML=M.map((m,i)=>`<div class="m${m[6]=='★'?' peak':''}" id="m${i}"><b class="t">${fm(m[0])}</b><div><div class="say">${m[6]&&m[6]!='★'?m[6]+' ':''}${m[6]=='★'?'★ ':''}${m[2]}</div><div class="how"><span>🔊 ${m[3]}</span><span>🙂 ${m[4]}</span><span>🧍 ${m[5]}</span></div></div></div>`).join('');
+document.querySelectorAll('.pt').forEach(g=>g.onclick=()=>{document.querySelectorAll('.pt.on,.m.on').forEach(e=>e.classList.remove('on'));g.classList.add('on');const c=document.getElementById('m'+g.dataset.i);c.classList.add('on');c.scrollIntoView({behavior:'smooth',block:'center'})});
+
+/* ---------- слайдтар ---------- */
+let k=1;const N=7,img=document.getElementById('sl'),th=document.getElementById('thumbs');
+th.innerHTML=Array.from({length:N},(_,i)=>`<img src="slides/s${i+1}.jpg" alt="${i+1}" data-k="${i+1}">`).join('');
+const go=n=>{k=(n+N-1)%N+1;img.src=`slides/s${k}.jpg`;th.querySelectorAll('img').forEach(t=>t.classList.toggle('on',+t.dataset.k==k))};
+th.onclick=e=>e.target.dataset.k&&go(+e.target.dataset.k);
+document.querySelector('.pv').onclick=()=>go(k-1);document.querySelector('.nx').onclick=()=>go(k+1);go(1);
+
+/* ---------- аннотация ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.getElementById('ann-kk').hidden=b.dataset.l!='kk';document.getElementById('ann-ru').hidden=b.dataset.l!='ru'});
+</script>
+</body>
+</html>
