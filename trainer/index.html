@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Репетиция таймері — Сабақ айнасы</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+body{background:#0f1c2b;color:#eef2f6}
+nav{background:rgba(15,28,43,.85);border-color:#22344a}nav a{background:#17283c;color:#eef2f6;border-color:#2a3f57}
+.wrap{max-width:980px}
+.top{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:18px 0 8px}
+.clock{font-variant-numeric:tabular-nums;font-size:clamp(48px,11vw,88px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.clock small{font-size:.35em;color:#8fa3ba;font-weight:600}
+.status{font-weight:700;padding:6px 12px;border-radius:999px;font-size:14px;display:inline-block;margin-top:6px}
+.ok{background:#11413c;color:#6fe0cf}.warn{background:#4a3712;color:#f5c66f}.bad{background:#4a1b1b;color:#ff9b8f}
+.part{text-align:right}.part b{display:block;font-size:20px}.part span{color:#8fa3ba;font-size:14px}
+.bar{height:8px;border-radius:6px;background:#22344a;overflow:hidden;margin:6px 0 14px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:#0f7c74}.bar u{position:absolute;top:-3px;bottom:-3px;width:3px;background:#f5c66f}
+.prompter{background:#152638;border:1px solid #22344a;border-radius:20px;padding:22px;min-height:240px}
+.say{font-size:clamp(22px,4.2vw,34px);line-height:1.35;font-weight:600}
+.cue{margin-top:14px;font-size:17px;color:#f5c66f}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips span{background:#1d3248;border-radius:999px;padding:5px 11px;font-size:14px;color:#c8d6e5}
+.next{margin-top:12px;color:#8fa3ba;font-size:16px;padding:12px 16px;border-radius:14px;border:1px dashed #2a3f57}
+.next b{color:#c8d6e5}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.ctrl button{flex:1 1 120px;font:inherit;font-weight:700;font-size:17px;padding:14px;border-radius:14px;border:0;cursor:pointer;background:#22344a;color:#fff}
+.ctrl .go{background:#0f7c74}.ctrl .nx{background:#d9932b;color:#1a1206;flex:2 1 200px}
+.opts{display:flex;flex-wrap:wrap;gap:14px;font-size:15px;color:#c8d6e5;margin-bottom:10px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.mini svg{width:100%;height:auto;display:block}
+.pause{position:fixed;inset:0;background:rgba(15,28,43,.94);display:none;place-items:center;z-index:20;text-align:center}
+.pause.on{display:grid}.pause b{font-size:140px;color:#f5c66f;line-height:1}.pause p{font-size:20px;color:#c8d6e5}
+.card{background:#152638;border-color:#22344a;color:#eef2f6}
+.sub{color:#8fa3ba}
+table{color:#eef2f6}th,td{border-color:#22344a}th{color:#8fa3ba}
+td.p{color:#6fe0cf}td.m{color:#ff9b8f}
+.btn.sec{background:transparent}
+kbd{background:#22344a;border-radius:6px;padding:1px 7px;font-size:13px}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="../">← Басты бет</a><a href="#run">⏱ Таймер</a><a href="#res">📊 Нәтиже</a><a href="#hist">📈 Тарих</a><a href="../nonverbal/">🙌 Ым-ишара</a></div></nav>
+<div class="wrap" id="run">
+ <div class="top">
+  <div><div class="clock" id="clk">0:00 <small>/ 7:00</small></div><span class="status ok" id="st">Дайынсыз ба?</span></div>
+  <div class="part"><b id="pn">01 Ілмек</b><span id="ps">1-слайд · жоспар 0:00–0:50</span></div>
+ </div>
+ <div class="bar" title="Жоспар бойынша прогресс"><i id="pg"></i><u id="mk"></u></div>
+ <div class="prompter">
+  <div class="say" id="say">«Бастау» батырмасын басыңыз да, сахнаға шыққандай бастаңыз.</div>
+  <div class="cue" id="cue"></div>
+  <div class="chips" id="chips"></div>
+ </div>
+ <div class="next" id="nxt"><b>Келесі:</b> —</div>
+ <div class="ctrl">
+  <button class="go" id="bGo">▶ Бастау</button>
+  <button class="nx" id="bNx">Келесі ➜</button>
+  <button id="bBk">↩ Артқа</button>
+  <button id="bRs">⟲ Қайта</button>
+ </div>
+ <div class="opts">
+  <label><input type="radio" name="mode" value="hand" checked> Қолмен (өзім ауыстырамын — уақыт өлшенеді)</label>
+  <label><input type="radio" name="mode" value="auto"> Авто (жоспар бойынша өзі ауысады)</label>
+  <label><input type="checkbox" id="rec"> 🎙 Дыбысын жазу</label>
+  <label><input type="checkbox" id="pz" checked> ⏸ Кідіріс санағы</label>
+ </div>
+ <p class="sub" style="font-size:14px">Пернетақта: <kbd>Пробел</kbd> келесі · <kbd>←</kbd> артқа · <kbd>P</kbd> пауза. Телефонда экран өшпейді.</p>
+ <div class="card mini" style="padding:14px"><div id="mini"></div></div>
+</div>
+
+<div class="wrap">
+<section id="res"><div class="card">
+ <h2>📊 Соңғы репетиция нәтижесі</h2>
+ <p class="sub">Әр бөлім: жоспар мен факт. Жасыл — уақытында, қызыл — асып кетті.</p>
+ <div id="resT"><p class="sub">Әлі репетиция жоқ.</p></div>
+ <div class="row" id="resB"></div>
+</div></section>
+<section id="hist"><div class="card">
+ <h2>📈 Репетициялар тарихы</h2>
+ <p class="sub">Мақсат: 6:45–7:00, кемінде 3 толық репетиция.</p>
+ <div id="histT"></div>
+</div></section>
+</div>
+<div class="pause" id="pauseO"><div><b id="pzN">3</b><p id="pzT">үнсіз тұрыңыз</p></div></div>
+
+<script>
+const P=[['01 Ілмек',0,50],['02 Мәселе',50,100],['03 Идеяның тууы',100,160],['04 Цифрлық шешім',160,270],['05 Шағын тәжірибе',270,320],['06 Сенім',320,370],['07 Эмоционалды финал',370,420]];
+const V=['жылы, баяу','байсалды, сұрақта баяу','сырласу, жұмсақ','сенімді, нақты','сабырлы, баяу','жылы, байсалды','нық, жылы, баяу'];
+// [бөлім, айтылатын сөз, нұсқау, кідіріс секунд, бет, қимыл]
+const B=[
+[0,'Әріптестер, көздеріңізді бір сәтке жұмыңызшы. Елестетіңіз: сіз сабақ өткізіп жатырсыз. Балалар жұмыс істеп отыр.','Алдымен 3 секунд үнсіз залға қараңыз. Алақан ашық, дауыс жұмсақ.',3,'жеңіл жымию','ортада тік'],
+[0,'Кенет… есік ашылады. Кірген — завуч.','«Кенет» алдында кідіріңіз; жымиюды тоқтатыңыз; кейін 2 секунд үнсіздік.',2,'байсалды','қимылсыз'],
+[0,'Көздеріңізді ашыңыз. Сол сәтте кімнің жүрегі сәл жиірек соқты? Қол көтеріңізші.','Өзіңіз де қол көтеріңіз; реакцияға 3 секунд беріңіз.',3,'жымию','қол көтеру'],
+[0,'Мен де сол сезімді білемін. Ал қазір… сол есікті ашатын адам — менмін. Мен директордың оқу ісі жөніндегі орынбасарымын.','Қолды түсіріңіз; бір қадам алға; «менмін» сөзін нық айтыңыз.',0,'сенімді','қадам алға'],
+[1,'Мұғалім бір жылда жүздеген сабақ өткізеді. Ал мен оның санаулы бөлігіне ғана кіре аламын. Қалғанын ешкім көрмейді. Тіпті мұғалімнің өзі де.','Слайд 2. Алақанды бел деңгейінде ашыңыз; залдың сол жағына қараңыз.',0,'ойлы','алақан бел деңгейінде'],
+[1,'Мен кірген сабақ та — кәдімгі сабақ емес. Мұғалім толқиды, балалар қысылады.','Жылы үн; залдың ортасына қараңыз.',0,'ойлы','орнында'],
+[1,'Сонда мен нені бағалап жүрмін? Мұғалімнің күнделікті жұмысын ба, әлде менің алдымдағы бір ғана көрінісін бе?','Кейін 2 секунд кідіріс; жюриге қараңыз.',2,'ойлы','қимылсыз'],
+[1,'Фландерстің «үштен екі» ережесі: сабақтың үштен екісінде сөз айтылады, сол сөздің үштен екісін мұғалім айтады. Мұны бір сабақта байқауға болады. Ал жүз сабақта ше?','«Ал жүз сабақта ше?» — баяу; кейін 2 секунд үнсіздік.',2,'байсалды','саусақпен «2/3»'],
+[2,'Сабақтан кейін біз мұғалімге кеңес береміз: сұрақты өзгертіңіз, оқушыға көбірек сөз беріңіз, кері байланысты күшейтіңіз.','Слайд 3. Бір қадам алға. Үш кеңесті саусақпен санаңыз.',0,'жұмсақ','үшке санау'],
+[2,'Мұғалім тыңдайды. Басын изейді. «Түсіндім» дейді. Бірақ келесі сабақ көбіне дәл сондай болады.','Дауыс бәсең; кейін 2 секунд кідіріс.',2,'өкінішті жымию','қимылсыз'],
+[2,'Өйткені сын өзгертпейді. Адам өзін көргенде өзгереді. Мұғалімге бақылаушы емес… айна керек.','★ 1-КУЛЬМИНАЦИЯ. «Айна» сөзін баяу айтыңыз; қимылсыз.',2,'байсалды, көз залда','қимылсыз'],
+[2,'Ал басшының міндеті — сол айнадан көрінгенді мұғаліммен бірге шешу. «Сабақ айнасы» осы ойдан туды.','Жылы жымиыңыз; залға қараңыз.',0,'жымию','залға қарау'],
+[3,'«Сабақ айнасы» төрт қадаммен жұмыс істейді. Бірінші — жоспар: мұғалім ҚМЖ-сын жүктейді, қосымша мақсатты, критерийлерді, дескрипторларды, саралау мен рефлексияны тексереді.','Слайд 4. Экран шетіне өтіңіз; төрт саусақпен белгілеңіз.',0,'сенімді','экран шеті'],
+[3,'Екінші — сабақ: мұғалім кәдімгі сабағының тек аудиосын жазады. Камера жоқ, завуч жоқ. Ата-аналардың келісімі алынады, жазба мұғалімнің телефонында қалады.','Экранда жоспар мен аудио қадамын көрсетіңіз.',0,'сенімді','экранды көрсету'],
+[3,'Үшінші — талдау: ЖИ мұғалім мен оқушылардың сөзін ажыратып, сабақты ҚМЖ-мен салыстырады. Аудио баланың білімін толық көрсетпейді — нәтижені мұғалім тексереді. ЖИ — тек көмекші.','Қосымшаның экранын 15–20 секунд көрсетіңіз.',0,'нық','демо'],
+[3,'Төртінші — кәсіби әңгіме: мұғалім есепті оқиды да, басшымен бірге келесі қадамды таңдайды. Біз кінәліні емес — шешімді іздейміз.','Залға бұрылыңыз; соңғы сөйлемде екі алақанды ашыңыз.',0,'жылы','екі алақан'],
+[4,'Сіздерге бір сұрақ: мұғалім сұрақ қойғаннан кейін оқушыға ойлануға қанша уақыт береді?','Слайд 5. Ортаға оралыңыз. ★ 2-КУЛЬМИНАЦИЯ: кейін дәл 3 секунд үнсіздік.',3,'тыныш','қимылсыз'],
+[4,'Міне, үш секунд. Бізге — қысқа ғана уақыт. Ал оқушыға — ойлануға, батылы жетуге берілген мүмкіндік.','Жылы үн, алақанды ашыңыз.',0,'жұмсақ жымию','алақан ашық'],
+[4,'Талдауда мұғалім осындай кішкентай сәттерді байқайды да, келесі сабақта бір ғана өзгерісті сынап көреді.','«Бір ғана өзгеріс» — екпінмен.',0,'сенімді','бас изеу'],
+[4,'Мысалы, сұрақтан кейін асықпай күту. Содан кейін өзгерістің пайдасын өзі көреді.','Ортада тұрыңыз.',0,'жылы','орнында'],
+[5,'Мұғалімде бір сұрақ туындауы мүмкін: «Бұл бізді бақылау үшін бе?» Жоқ.','Слайд 6. «Жоқ» алдында 2 секунд кідіріс; айқайсыз, нық.',2,'байсалды','қазыларға қарау'],
+[5,'Жазбаны мұғалім өзі жасайды. Есепті басшыға көрсету-көрсетпеуді өзі шешеді. Талдау ешқашан жазалау құралына айналмайды.','Қазыларға қараңыз.',0,'байсалды','тұрақты'],
+[5,'Өз сабағын қайта қарау — әлсіздік емес. Бұл — кәсіби өсуге дайындық. Өйткені сенім болмаса — даму болмайды.','Ашық алақан; соңғы ойды баяу айтыңыз.',0,'жылы','ашық алақан'],
+[5,'Қосымша тегін, сілтеме арқылы ашылады, қазақ және орыс тілінде жұмыс істейді. Оны кез келген мектеп өз жағдайына бейімдей алады.','Залдың үш бөлігіне көз жүгіртіңіз.',0,'жымию','үш аймақ'],
+[6,'Әріптестер, телефондарыңызды алып, осы кодты сканерлеңіз.','Слайд 7. Экранды көрсетіңіз; 5 секунд күтіңіз.',5,'жымию','экранды көрсету'],
+[6,'Баяндамамның басында бір сәтті елестетуді сұрадым. Есік ашылды. Мұғалімнің жүрегі жиірек соқты. Мен сол есіктің бір күні басқаша ашылғанын қалаймын. Мұғалім қорықпайтын. Көмек пен қолдау күтетін есік.','Ортада тоқтаңыз; әр бөліктен кейін қысқа кідіріс.',0,'жылы','ортада'],
+[6,'Ертең бір мұғаліммен оның келесі қадамы туралы сөйлесіп көріңіз. Тексеру үшін емес — қолдау үшін.','Алақанды залға қарай ашыңыз.',0,'жылы','алақан залға'],
+[6,'Өйткені жақсы басшы — мұғалімнің қатесін табатын адам емес. Жақсы басшы — мұғалімге өзін көруге көмектесетін адам. Рақмет!','★ 3-КУЛЬМИНАЦИЯ. Баяу, әр сөзді бөліп. Кейін 3 секунд, жымиып, асықпай кету.',3,'шабыт → жымию','тағзым']];
+// жоспарлы уақыт: бөлім ішінде сөз санына қарай бөлінеді
+const plan=[];P.forEach(([n,a,b],pi)=>{const bl=B.map((x,i)=>[x,i]).filter(([x])=>x[0]==pi),w=bl.map(([x])=>x[1].split(/\s+/).length+x[3]*2),sum=w.reduce((s,v)=>s+v,0);let t=a;bl.forEach(([x,i],k)=>{plan[i]=t;t+=(b-a)*w[k]/sum})});
+const $=id=>document.getElementById(id),fm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const LS=(()=>{try{localStorage.t=1;return localStorage}catch(e){return{}}})();
+let i=-1,t0=0,acc=0,run=false,tick,marks=[],rec,chunks=[],lock,lastAudio=null,pzOn=false;
+const now=()=>run?acc+(Date.now()-t0)/1000:acc;
+const mode=()=>document.querySelector('[name=mode]:checked').value;
+
+function show(){
+ const b=B[i]||B[0],p=P[b[0]];
+ $('say').textContent=i<0?'«Бастау» батырмасын басыңыз да, сахнаға шыққандай бастаңыз.':b[1];
+ $('cue').textContent=i<0?'':'▸ '+b[2];
+ $('chips').innerHTML=i<0?'':`<span>🔊 ${V[b[0]]}</span><span>🙂 ${b[4]}</span><span>🧍 ${b[5]}</span>`+(b[3]?`<span>⏸ ${b[3]} с</span>`:'');
+ $('pn').textContent=p[0];$('ps').textContent=`${b[0]+1}-слайд · жоспар ${fm(p[1])}–${fm(p[2])}`;
+ const n=B[i+1];$('nxt').innerHTML=n?`<b>Келесі (${fm(plan[i+1])}):</b> ${n[1].slice(0,90)}${n[1].length>90?'…':''}`:'<b>Соңы.</b> «Келесі» — аяқтау.';
+ drawMini();
+}
+function upd(){
+ const t=now();$('clk').innerHTML=`${fm(t)} <small>/ 7:00</small>`;
+ $('pg').style.width=Math.min(100,t/420*100)+'%';
+ if(i>=0){$('mk').style.left=Math.min(100,plan[i]/420*100)+'%';
+  const d=t-plan[i],st=$('st');
+  if(t>420){st.className='status bad';st.textContent='7:00-ден асты!'}
+  else if(d>15){st.className='status bad';st.textContent=`Кешігіп жатырсыз: +${Math.round(d)} с`}
+  else if(d<-15&&mode()=='hand'){st.className='status warn';st.textContent=`Асығып жатырсыз: ${Math.round(d)} с`}
+  else{st.className='status ok';st.textContent='Жоспар бойынша ✓'}}
+ if(mode()=='auto'&&run&&B[i+1]&&t>=plan[i+1])next(true);
+ if(mode()=='auto'&&run&&i==B.length-1&&t>=420)finish();
+ const c=document.getElementById('cur');if(c)c.setAttribute('x1',X(t)),c.setAttribute('x2',X(t));
+}
+function start(){
+ if(run){run=false;acc=now();$('bGo').textContent='▶ Жалғастыру';return}
+ if(i<0){i=0;marks=[0];acc=0;show();if($('rec').checked)startRec();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l)}catch(e){}}
+ t0=Date.now();run=true;$('bGo').textContent='⏸ Пауза';clearInterval(tick);tick=setInterval(upd,200);upd();
+}
+function next(auto){
+ if(i<0)return start();
+ if(pzOn)return;
+ const b=B[i];
+ const go=()=>{if(i>=B.length-1)return finish();i++;marks[i]=now();show();upd()};
+ if(!auto&&b[3]&&$('pz').checked&&run){pause(b[3],go)}else go();
+}
+function pause(n,cb){pzOn=true;const o=$('pauseO');o.classList.add('on');let k=n;$('pzN').textContent=k;$('pzT').textContent='үнсіз тұрыңыз · залға қараңыз';
+ const h=setInterval(()=>{k--;if(k<=0){clearInterval(h);o.classList.remove('on');pzOn=false;cb()}else $('pzN').textContent=k},1000)}
+function back(){if(i>0){i--;show()}}
+function reset(){run=false;clearInterval(tick);i=-1;acc=0;marks=[];$('bGo').textContent='▶ Бастау';$('st').className='status ok';$('st').textContent='Дайынсыз ба?';$('pg').style.width=0;show();upd();stopRec()}
+function finish(){
+ const T=now();run=false;clearInterval(tick);marks.push(T);stopRec();lock&&lock.release&&lock.release();
+ const pt=P.map(([n,a,b],pi)=>{const ids=B.map((x,k)=>x[0]==pi?k:-1).filter(k=>k>=0),s=marks[ids[0]],e=marks[ids[ids.length-1]+1]??T;return[n,b-a,s!=null?e-s:null]});
+ const r={d:new Date().toLocaleString('kk-KZ'),T:Math.round(T),m:mode(),pt:pt.map(x=>[x[0],x[1],x[2]==null?null:Math.round(x[2])])};
+ const h=JSON.parse(LS.tHist||'[]');h.push(r);LS.tHist=JSON.stringify(h.slice(-50));
+ window.lastRes=r;renderRes(r);renderHist();$('bGo').textContent='▶ Бастау';i=-1;
+ $('say').textContent=`Аяқталды: ${fm(T)}. ${T>420?'Регламенттен асты — қысқартыңыз.':T<405?'Тым жылдам — кідірістерді ұзартыңыз.':'Керемет, 7 минутқа сыйдыңыз!'}`;$('cue').textContent='Нәтиже төменде.';$('chips').innerHTML='';
+ location.hash='res';
+}
+function renderRes(r){
+ $('resT').innerHTML=`<table class="stack"><thead><tr><th>Бөлім</th><th>Жоспар</th><th>Факт</th><th>Айырма</th></tr></thead><tbody>${r.pt.map(([n,p,f])=>{const d=f==null?null:f-p;return`<tr><td data-l="Бөлім">${n}</td><td data-l="Жоспар">${fm(p)}</td><td data-l="Факт">${f==null?'—':fm(f)}</td><td data-l="Айырма" class="${d==null?'':Math.abs(d)<=10?'p':'m'}">${d==null?'—':(d>0?'+':'')+d+' с'}</td></tr>`}).join('')}<tr><td><b>Барлығы</b></td><td>7:00</td><td><b>${fm(r.T)}</b></td><td class="${Math.abs(r.T-420)<=15?'p':'m'}">${r.T-420>0?'+':''}${r.T-420} с</td></tr></tbody></table>${r.m=='auto'?'<p class="sub">Авто режимде бөлім уақыты жоспармен бірдей. Нақты өлшеу үшін «Қолмен» режимін таңдаңыз.</p>':''}`;
+ $('resB').innerHTML=lastAudio?`<a class="btn" id="dlA" download="repetitsiya.webm">⬇ Репетиция аудиосы</a><a class="btn sec" href="https://shyngly29-bit.github.io/urok-analiz/" target="_blank">ЖИ-мен бағалату (Фестиваль режимі) ↗</a>`:'';
+ if(lastAudio)$('dlA').href=URL.createObjectURL(lastAudio);
+}
+function renderHist(){const h=JSON.parse(LS.tHist||'[]');
+ $('histT').innerHTML=h.length?`<table><thead><tr><th>#</th><th>Күні</th><th>Уақыт</th><th>Режим</th></tr></thead><tbody>${h.map((r,k)=>`<tr><td>${k+1}</td><td>${r.d}</td><td class="${Math.abs(r.T-420)<=15?'p':'m'}"><b>${fm(r.T)}</b></td><td>${r.m=='auto'?'авто':'қолмен'}</td></tr>`).reverse().join('')}</tbody></table><div class="row"><button class="btn sec" id="clr">Тарихты тазарту</button></div>`:'<p class="sub">Әлі репетиция жоқ.</p>';
+ const c=$('clr');if(c)c.onclick=()=>{if(confirm('Тарихты өшіру керек пе?')){LS.tHist='[]';renderHist()}}}
+async function startRec(){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];rec=new MediaRecorder(s,{audioBitsPerSecond:32000});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.onstop=()=>{lastAudio=new Blob(chunks,{type:rec.mimeType||'audio/webm'});s.getTracks().forEach(x=>x.stop());if(window.lastRes)renderRes(lastRes)};rec.start(1000)}catch(e){alert('Микрофон: '+e.message);$('rec').checked=false}}
+function stopRec(){if(rec&&rec.state!='inactive')rec.stop()}
+
+/* шағын эмоция графигі */
+const E=[[0,3],[8,4],[28,7],[38,6],[47,8],[62,5],[80,6],[95,6.5],[115,5],[135,7],[150,9.5],[158,6],[180,5],[215,5.5],[245,6],[265,7],[275,6],[282,9],[292,6],[312,5.5],[328,7],[350,8],[365,6],[375,7],[392,7.5],[405,8],[413,10],[420,4]];
+const W=1000,H=150,X=t=>20+t/420*(W-40),Y=v=>10+(10-v)/10*(H-40);
+function drawMini(){const pts=E.map(([t,v])=>[X(t),Y(v)]);let d=`M${pts[0]}`;for(let k=1;k<pts.length;k++){const[a,b]=pts[k-1],[c,e]=pts[k],m=(c-a)/2;d+=` C${a+m},${b} ${c-m},${e} ${c},${e}`}
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;P.forEach(([n,a,b],k)=>{const on=i>=0&&B[i][0]==k;s+=`<rect x="${X(a)}" y="10" width="${X(b)-X(a)}" height="${H-40}" fill="${on?'#1f3a52':k%2?'#17283c':'#152638'}"/><text x="${(X(a)+X(b))/2}" y="${H-12}" text-anchor="middle" font-size="13" fill="${on?'#f5c66f':'#8fa3ba'}">${n.split(' ')[0]}</text>`});
+ s+=`<path d="${d}" fill="none" stroke="#6fe0cf" stroke-width="3"/>`;[[150,9.5],[282,9],[413,10]].forEach(([t,v])=>s+=`<circle cx="${X(t)}" cy="${Y(v)}" r="7" fill="#f5c66f"/>`);
+ s+=`<line id="cur" x1="${X(now())}" x2="${X(now())}" y1="6" y2="${H-30}" stroke="#ff9b8f" stroke-width="3"/></svg>`;$('mini').innerHTML=s}
+
+$('bGo').onclick=start;$('bNx').onclick=()=>next(false);$('bBk').onclick=back;$('bRs').onclick=reset;
+document.addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.code=='Space'||e.code=='ArrowRight'){e.preventDefault();next(false)}else if(e.code=='ArrowLeft')back();else if(e.code=='KeyP')start()});
+show();upd();renderHist();const h=JSON.parse(LS.tHist||'[]');if(h.length)renderRes(h[h.length-1]);
+</script>
+</body>
+</html>
